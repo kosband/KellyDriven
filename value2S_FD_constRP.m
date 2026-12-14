@@ -39,10 +39,9 @@ lOut = log(pOut./(1 - pOut));
 value = [pOut, exp(interp1(ell, log(Q), lOut)), ...
          interp1(ell, vol, lOut, 'pchip'), ...
          stationaryDist2S(beta^2/p.reset, p.piX(2), pOut)];
-if ~(isfield(p, 'quiet') && p.quiet)
-    [mVol,harmQ,meanQ] = deal(vol' * phi, 1/(1./Q' * phi), Q' * phi);
-    disp([1e4 * meanRP, 1e2 *mVol, 1e2 *sqrt(meanRP/p.CRRA), harmQ,meanQ]);
-end
+if p.quiet, return; end
+[mVol, harmQ, meanQ] = deal(vol' * phi, 1/(1./Q' * phi), Q' * phi);
+disp([1e4 * meanRP, 1e2 *mVol, 1e2 * sqrt(meanRP/p.CRRA), harmQ, meanQ]);
 
     function [Q, vol] = price(r)
     % Q and price vol at constant premium r

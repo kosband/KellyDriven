@@ -53,7 +53,6 @@ if iter == MAXITER, error('value2S_FD did not converge'); end
 vol = p.sigB + (Bop * Q)./Q;
 meanRP = p.CRRA * (phi' * vol.^2);
 value = [prob, Q, vol, phi];
-if ~(isfield(p, 'quiet') && p.quiet)
-    [mVol,harmQ,meanQ] = deal(vol' * phi, 1/(1./Q' * phi), Q' * phi);
-    disp([1e4 * meanRP, 1e2 *mVol, 1e2 *sqrt(meanRP/p.CRRA), harmQ,meanQ]);
-end
+if p.quiet, return; end
+[mVol, harmQ, meanQ] = deal(vol' * phi, 1/(1./Q' * phi), Q' * phi);
+disp([1e4 * meanRP, 1e2 *mVol, 1e2 * sqrt(meanRP/p.CRRA), harmQ, meanQ]);

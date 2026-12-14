@@ -1,12 +1,12 @@
-function [value, meanRP] = value3S_FD_LCH(params)
+function [value, mRP] = value3S_FD_LCH(params)
 % Equity price-payout ratio Q and risk premium for 3-state learning, solved
 % in Lamperti log-odds via normalized Cole-Hopf on coarse and fine grids
 %   input: params (struct)  sigB,reset,timePref,CRRA,X,piX,quiet
 %   output: value (n x 5) [P1, P2, Q, vol, phi] at the fine-grid nodes
 %             (scattered in P; phi = stationary weights of those nodes)
 %           meanRP  mean risk premium CRRA*<vol^2>
-% Summary lines: Richardson-projected meanRP in bps for continuous grid
-%                [meanRP bps, mean vol %, RMS vol %, harmonic Q, mean Q]
+%           projRP  Richardson-projected meanRP in bps for continuous grid
+% Summary: projRP + [meanRP bps, mean vol %, RMS vol %, harmonic Q, mean Q]
 % Method: Lamperti log-odds y = log([P1 P3]/P2) make belief noise constant
 % and rank one along beta = (X([1 3]) - X(2))/sigB. Shearing y = s*beta +
 % t*eT (eT orthogonal to beta) gives 1-D diffusion in s and upwind drift in
@@ -18,15 +18,14 @@ NT = 2000;   % NT=500 suffices for projection
 p = params;
 coarse = solveOnGrid(p, max(round(NT / 8), 200), []);
 fine   = solveOnGrid(p, NT, coarse);
-meanRP = fine.meanRP;
+mRP = fine.meanRP;
+fine.projRP = mRP + fine.hT/(coarse.hT-fine.hT) * (mRP - coarse.meanRP);
 [Q, vol, phi] = deal(fine.Q, fine.vol, fine.phi);
 value = [fine.P, Q, vol, phi];
-if ~(isfield(p, 'quiet') && p.quiet)
-    [mVol,harmQ,meanQ] = deal(vol' * phi, 1/(1./Q' * phi), Q' * phi);
-    mRP = meanRP + fine.hT/(coarse.hT-fine.hT) * (meanRP - coarse.meanRP);
-    fprintf(' projected <rp> = %.2f bps for continuous grid\n', 1e4*mRP);
-    disp([1e4 * meanRP,1e2 * mVol,1e2 * sqrt(meanRP/p.CRRA), harmQ,meanQ]); 
-end
+if p.quiet, return; end
+[mVol, harmQ, meanQ] = deal(vol' * phi, 1/(1./Q' * phi), Q' * phi);
+fprintf(' projected <rp> = %.2f bps for continuous grid\n',1e4*fine.projRP);
+disp([1e4 * mRP, 1e2 * mVol, 1e2 * sqrt(mRP/p.CRRA), harmQ, meanQ]); 
 end
 
 % ======================================================================= %
