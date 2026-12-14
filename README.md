@@ -1,6 +1,6 @@
-# Numerical code for "[PAPER TITLE]"
+# Numerical code for "Kelly-Driven Equity Markets"
 
-MATLAB code for the numerical methods in the Appendix of [CITATION]: equity prices, price volatility and risk premia when investors learn about a drift that switches among two or three latent states, plus iso-premium contours, CRRA pricing with Merton hedging and market simulations. Empirical data come from public sources cited in the paper and are not included.
+MATLAB code for the numerical methods in the Appendix: equity prices, price volatility and risk premia when investors learn about a drift that switches among two or three latent states, plus iso-premium contours, CRRA pricing with Merton hedging and market simulations. Empirical data come from public sources cited in the paper and are not included.
 
 Requires MATLAB R2022a or later; earlier releases also need the Statistics and Machine Learning Toolbox (for `prctile` and `quantile`).
 
@@ -64,5 +64,4 @@ Pricing routines return `[value, meanRP]` with `meanRP` a decimal (0.055 = 550 b
 | [CRRA with hedging] | `hedge2S(p, 0.055)` |
 
 ## Contact
-
-[CONTACT]
+kent.osband@gmail.com
