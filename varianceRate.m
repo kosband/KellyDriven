@@ -40,6 +40,8 @@ for k = 1:K
     r = (k - 1) * NSIM + (1:NSIM);
     P(r,:) = lvlSlope(vr); 
     R(r,:) = vr / VARLT(k);
+    y(r) = sqrt(VARLT(k));
+    raw(r) = mean(vr(:,IXT), 2);
 end
 stats = [mean(R); std(R)]';
 beta = P \ y; 
@@ -72,8 +74,8 @@ mdl.varLT = [mean(obsVR(IXT)), (lvlSlope(obsVR) * beta)^2 + mseSqrt];
     lo = rand(1, NSIM) < PLO; 
     dx = zeros(DAYS * (nYrs+1), NSIM);
     for t = 1:size(dx, 1)
-        r = rand(1, NSIM) < pR; 
-        lo(r) = rand(1, nnz(r)) < PLO;
+        rs = rand(1, NSIM) < pR; 
+        lo(rs) = rand(1, nnz(rs)) < PLO;
         dx(t,:) = mu(1+lo) / DAYS + SIGB / sqrt(DAYS) * randn(1, NSIM);
     end
     % within-year cumulative growth
