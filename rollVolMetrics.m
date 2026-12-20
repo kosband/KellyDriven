@@ -11,7 +11,13 @@ if nargin < 3, years = YEARS; end
 if nargin < 2, isSP = false; end
 daysInYr = DAYS(isSP + 1); 
 rv = sqrt(daysInYr * movmean(double(ret).^2, MONTH));
-autocor = @(v) corr(v(1:end-MONTH), v(MONTH+1:end));
+try  % corr() needs Statistics Toolbox so test it
+    autocor = @(v) corr(v(1:end-MONTH), v(MONTH+1:end));
+    autocor(randn(3*MONTH,1));   % corr() needs Statistics Toolbox
+catch  % else use 2nd element of corrcoef()
+    r12 = @(c) c(2);   % alternative work w/o Statistics Tollbox
+    autocor = @(v) r12(corrcoef(v(1:end-MONTH), v(MONTH+1:end))); 
+end
 metrics = @(v) [prctile(v,5), autocor(log(v)), median(v), ...
                    mean(v < 0.1), prctile(v,99.5)];
 stats = metrics(rv);

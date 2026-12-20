@@ -22,7 +22,13 @@ volDiff = @(nd) sqrt(DAYS/nd) * std(lvp(1+nd:end) - lvp(1:end-nd));
 volVix = arrayfun(volDiff, [1, MONTH*2.^(0:4)]);
 coef = polyfit(1:5, volVix(2:end), 1);
 decay = coef(1);
-autocor = @(v) corr(v(1:end-MONTH), v(MONTH+1:end));
+try  % corr() needs Statistics Toolbox so test it
+    autocor = @(v) corr(v(1:end-MONTH), v(MONTH+1:end));
+    autocor(randn(3*MONTH,1));   % corr() needs Statistics Toolbox
+catch  % else use 2nd element of corrcoef()
+    r12 = @(c) c(2);   % alternative work w/o Statistics Tollbox
+    autocor = @(v) r12(corrcoef(v(1:end-MONTH), v(MONTH+1:end))); 
+end
 corrMonth = autocor(lvp);
 nHist = DAYS * HISTYRS;  nSample = floor(numel(lvp) / nHist);
 lvps = reshape(lvp(1:nHist*nSample), nHist, nSample);
