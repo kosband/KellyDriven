@@ -7,7 +7,7 @@ function [value, meanRP] = value3S_FD(params)
 % Summary line: [meanRP bps, mean vol %, RMS vol %, harmonic Q, mean Q]
 % Coarse grid solved by Newton with pseudo-transient continuation, then
 % fine grid by chord Newton (Jacobian factored once), PTC as fallback
-N=200; NCOARSE=50; QSEED=12; TOL=1E-6; TAU=1E4;
+N=120; NCOARSE=50; QSEED=12; TOL=1E-6; TAU=1E4;
 p = params;
 [~, ~, Qcoarse, ~, ~, idc] = priceGrid(NCOARSE, QSEED);
 [P1, P2, Q, vol, B] = priceGrid(N, Qcoarse, idc);
